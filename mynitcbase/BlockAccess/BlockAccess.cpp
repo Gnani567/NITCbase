@@ -7,11 +7,8 @@ int BlockAccess::renameRelation(char oldName[ATTR_SIZE], char newName[ATTR_SIZE]
        RelCacheTable::resetSearchIndex() */
     Attribute newRelationName;    // set newRelationName with newName
     strcpy(newRelationName.sVal, newName);
-    // search the relation catalog for an entry with "RelName" = newRelationName
+    
 
-    // If relation with name newName already exists (result of linearSearch
-    //                                               is not {-1, -1})
-    //    return E_RELEXIST;
     RecId newRelcatRecId = BlockAccess::linearSearch(RELCAT_RELID, (char*)"RelName", newRelationName, EQ);
     if(newRelcatRecId.block != -1 && newRelcatRecId.slot != -1) {
         return E_RELEXIST;  // relation with name newName already exists
@@ -37,23 +34,13 @@ int BlockAccess::renameRelation(char oldName[ATTR_SIZE], char newName[ATTR_SIZE]
     */
     strcpy(relCatRecord[RELCAT_REL_NAME_INDEX].sVal, newName);
    relCatBlock.setRecord(relCatRecord, oldRelcatRecId.slot);
-    /* update the relation name attribute in the record with newName.
-       (use RELCAT_REL_NAME_INDEX) */
-    // set back the record value using RecBuffer.setRecord
-    /*
-    update all the attribute catalog entries in the attribute catalog corresponding
-    to the relation with relation name oldName to the relation name newName
-    */
+    
+
     RelCacheTable::resetSearchIndex(ATTRCAT_RELID);
     /* reset the searchIndex of the attribute catalog using
        RelCacheTable::resetSearchIndex() */
     for(int i=0; i<relCatRecord[RELCAT_NO_ATTRIBUTES_INDEX].nVal; i++) {
-        //for i = 0 to numberOfAttributes :
-    //    linearSearch on the attribute catalog for relName = oldRelationName
-    //    get the record using RecBuffer.getRecord
-    //
-    //    update the relName field in the record to newName
-    //    set back the record using RecBuffer.setRecord
+    
         Attribute attrName;
         RecId attrcatRecId = BlockAccess::linearSearch(ATTRCAT_RELID, (char*)"RelName", oldRelationName, EQ);
         if(attrcatRecId.block == -1 && attrcatRecId.slot == -1) {
@@ -62,12 +49,7 @@ int BlockAccess::renameRelation(char oldName[ATTR_SIZE], char newName[ATTR_SIZE]
         RecBuffer attrBuf(attrcatRecId.block);
         Attribute attrCatRecord[ATTRCAT_NO_ATTRS];
         attrBuf.getRecord(attrCatRecord, attrcatRecId.slot);
-        /* read the record entry corresponding to attrcatRecId and create an
-           Attribute Cache entry on it using RecBuffer::getRecord() and
-           AttrCacheTable::recordToAttrCatEntry().
-           update the recId field of this Attribute Cache entry to attrcatRecId.
-           add the Attribute Cache entry to the linked list of listHead .*/
-        // NOTE: make sure to allocate memory for the AttrCacheEntry using malloc()
+        
         strcpy(attrCatRecord[ATTRCAT_REL_NAME_INDEX].sVal, newName);
         /* update the relation name attribute in the record with newName.
            (use ATTRCAT_REL_NAME_INDEX) */
@@ -134,14 +116,7 @@ int BlockAccess::renameAttribute(char relName[ATTR_SIZE], char oldName[ATTR_SIZE
     if(attrToRenameRecId.block == -1 && attrToRenameRecId.slot == -1) {
         return E_ATTRNOTEXIST;  // attribute with name oldName does not exist
     }
-    // if attrToRenameRecId == {-1, -1}
-    //     return E_ATTRNOTEXIST;
 
-    // Update the entry corresponding to the attribute in the Attribute Catalog Relation.
-    /*   declare a RecBuffer for attrToRenameRecId.block and get the record at
-         attrToRenameRecId.slot */
-    //   update the AttrName of the record with newName
-    //   set back the record with RecBuffer.setRecord
     RecBuffer attrToRenameBuf(attrToRenameRecId.block);
     attrToRenameBuf.getRecord(attrCatEntryRecord, attrToRenameRecId.slot);
     strcpy(attrCatEntryRecord[ATTRCAT_ATTR_NAME_INDEX].sVal, newName);
@@ -150,6 +125,7 @@ int BlockAccess::renameAttribute(char relName[ATTR_SIZE], char oldName[ATTR_SIZE
 
     return SUCCESS;
 }
+
 RecId BlockAccess::linearSearch(int relId, char attrName[ATTR_SIZE], union Attribute attrVal, int op) {
     // get the previous search index of the relation relId from the relation cache
     // (use RelCacheTable::getSearchIndex() function)
@@ -183,11 +159,6 @@ RecId BlockAccess::linearSearch(int relId, char attrName[ATTR_SIZE], union Attri
         // slot = search index's slot + 1
     }
 
-    /* The following code searches for the next record in the relation
-       that satisfies the given condition
-       We start from the record id (block, slot) and iterate over the remaining
-       records of the relation
-    */
     while (block != -1)
     {
         /* create a RecBuffer object for block (use RecBuffer Constructor for
@@ -269,11 +240,8 @@ RecId BlockAccess::linearSearch(int relId, char attrName[ATTR_SIZE], union Attri
     // no record in the relation with Id relid satisfies the given condition
     return RecId{-1, -1};
 }
-/*
-NOTE: the caller is expected to allocate space for the argument `record` based
-      on the size of the relation. This function will only copy the result of
-      the projection onto the array pointed to by the argument.
-*/
+
+
 int BlockAccess::project(int relId, Attribute *record) {
     // get the previous search index of the relation relId from the relation
     // cache (use RelCacheTable::getSearchIndex() function)
@@ -334,11 +302,6 @@ int BlockAccess::project(int relId, Attribute *record) {
 
         if(slot >= header.numSlots)
         {   
-             // (no more slots in this block)
-            // update block = right block of block
-            // update slot = 0
-            // (NOTE: if this is the last block, rblock would be -1. this would
-            //        set block = -1 and fail the loop condition )
             block=header.rblock;
             slot=0;
            
@@ -368,10 +331,7 @@ int BlockAccess::project(int relId, Attribute *record) {
     }
     // set the search index to nextRecId using RelCacheTable::setSearchIndex
     RecBuffer rec(nextRecId.block);
-     /* Copy the record with record id (nextRecId) to the record buffer (record)
-       For this Instantiate a RecBuffer class object by passing the recId and
-       call the appropriate method to fetch the record
-    */
+
     ret=rec.getRecord(record, nextRecId.slot);
     if(ret!=SUCCESS){
         return ret;
@@ -431,12 +391,7 @@ int BlockAccess::insert(int relId, Attribute *record) {
         }
         prevBlockNum = blockNum;  // update prevBlockNum to blockNum
         blockNum = header.rblock;  // update blockNum to the right block of block
-        /* otherwise, continue to check the next block by updating the
-           block numbers as follows:
-              update prevBlockNum = blockNum
-              update blockNum = header.rblock (next element in the linked
-                                               list of record blocks)
-        */
+
     }
 
     //  if no free slot is found in existing record blocks (rec_id = {-1, -1})
@@ -462,19 +417,6 @@ int BlockAccess::insert(int relId, Attribute *record) {
         rec_id.block = ret;  // set rec_id.block = new block number(i.e. ret)
         rec_id.slot = 0;  // set rec_id.slot = 0
        
-        /*
-            set the header of the new record block such that it links with
-            existing record blocks of the relation
-            set the block's header as follows:
-            blockType: REC, pblock: -1
-            lblock
-                  = -1 (if linked list of existing record blocks was empty
-                         i.e this is the first insertion into the relation)
-                  = prevBlockNum (otherwise),
-            rblock: -1, numEntries: 0,
-            numSlots: numOfSlots, numAttrs: numOfAttributes
-            (use BlockBuffer::setHeader() function)
-        */
         struct HeadInfo newBlockHeader;
         newBlockHeader.blockType = REC;
         newBlockHeader.pblock = -1;
@@ -577,11 +519,7 @@ int BlockAccess::insert(int relId, Attribute *record) {
 
     return flag;
 }
-/*
-NOTE: This function will copy the result of the search to the `record` argument.
-      The caller should ensure that space is allocated for `record` array
-      based on the number of attributes in the relation.
-*/
+
 int BlockAccess::search(int relId, Attribute *record, char attrName[ATTR_SIZE], Attribute attrVal, int op) {
     // Declare a variable called recid to store the searched record
     RecId recId;
@@ -600,21 +538,11 @@ int BlockAccess::search(int relId, Attribute *record, char attrName[ATTR_SIZE], 
     int rootBlock = attrCatEntry.rootBlock;  
     
     if(rootBlock == -1)
-    /* if Index does not exist for the attribute (check rootBlock == -1) */ {
-
-        /* search for the record id (recid) corresponding to the attribute with
-           attribute name attrName, with value attrval and satisfying the
-           condition op using linearSearch()
-        */
+    {
        recId = BlockAccess::linearSearch(relId, attrName, attrVal, op);
     }
 
     else  {
-        // (index exists for the attribute)
-
-        /* search for the record id (recid) correspoding to the attribute with
-        attribute name attrName and with value attrval and satisfying the
-        condition op using BPlusTree::bPlusSearch() */
         recId=BPlusTree::bPlusSearch(relId, attrName, attrVal, op);
     }
 
@@ -624,10 +552,6 @@ int BlockAccess::search(int relId, Attribute *record, char attrName[ATTR_SIZE], 
         return E_NOTFOUND;  // if there's no record satisfying the given condition (recId = {-1, -1})
     }
 
-    /* Copy the record with record id (recId) to the record buffer (record).
-       For this, instantiate a RecBuffer class object by passing the recId and
-       call the appropriate method to fetch the record
-    */
     RecBuffer recBuffer(recId.block);
     ret=recBuffer.getRecord(record, recId.slot);
     if(ret!=SUCCESS){
@@ -665,15 +589,7 @@ int BlockAccess::deleteRelation(char relName[ATTR_SIZE]) {
     /* get the number of attributes corresponding to the relation (numAttrs)
        using the relation catalog entry record */
     int nattrs = relCatEntryRecord[RELCAT_NO_ATTRIBUTES_INDEX].nVal;
-    /*
-     Delete all the record blocks of the relation
-    */
-   // for each record block of the relation:
-    //     get block header using BlockBuffer.getHeader
-    //     get the next block from the header (rblock)
-    //     release the block using BlockBuffer.releaseBlock
-    //
-    //     Hint: to know if we reached the end, check if nextBlock = -1
+    
     while(firstBlock != -1) {
         RecBuffer recBuffer(firstBlock);
         // create a RecBuffer for firstBlock
@@ -760,14 +676,8 @@ int BlockAccess::deleteRelation(char relName[ATTR_SIZE]) {
                 relCatBlock.getRecord(relCatEntryRecord, relcatRecId.slot);
                 relCatEntryRecord[RELCAT_LAST_BLOCK_INDEX].nVal = header.lblock;
                 relCatBlock.setRecord(relCatEntryRecord, relcatRecId.slot);
-                // (the block being released is the "Last Block" of the relation.)
-                /* update the Relation Catalog entry's LastBlock field for this
-                   relation with the block number of the previous block. */
+                
             }
-
-            // (Since the attribute catalog will never be empty(why?), we do not
-            //  need to handle the case of the linked list becoming empty - i.e
-            //  every block of the attribute catalog gets released.)
 
             attrCatBlock.releaseBlock();
             // call releaseBlock()

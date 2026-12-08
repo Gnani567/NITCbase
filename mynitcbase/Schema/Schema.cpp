@@ -40,12 +40,7 @@ int Schema::renameRel(char oldRelName[ATTR_SIZE], char newRelName[ATTR_SIZE]) {
         return E_NOTPERMITTED;
     }
     int ret=OpenRelTable::getRelId(oldRelName);
-     // if the relation is open
-    //    (check if OpenRelTable::getRelId() returns E_RELNOTOPEN)
-    //    return E_RELOPEN
-
-    // retVal = BlockAccess::renameRelation(oldRelName, newRelName);
-    // return retVal
+    
     if(ret!=E_RELNOTOPEN){ 
         return E_RELOPEN;
     }
@@ -60,13 +55,7 @@ int Schema::renameAttr(char *relName, char *oldAttrName, char *newAttrName) {
     if(strcmp(relName, RELCAT_RELNAME) == 0 || strcmp(relName, ATTRCAT_RELNAME) == 0) {
         return E_NOTPERMITTED;
     }
-    // if the relation is open
-        //    (check if OpenRelTable::getRelId() returns E_RELNOTOPEN)
-        //    return E_RELOPEN
 
-    // Call BlockAccess::renameAttribute with appropriate arguments.
-
-    // return the value returned by the above renameAttribute() call
     int ret=OpenRelTable::getRelId(relName);
     if(ret!=E_RELNOTOPEN){
         return E_RELOPEN;
@@ -87,9 +76,6 @@ int Schema::createRel(char relName[],int nAttrs, char attrs[][ATTR_SIZE],int att
     // Reset the searchIndex using RelCacheTable::resetSearhIndex()
     RelCacheTable::resetSearchIndex(RELCAT_RELID);
     
-    // Search the relation catalog (relId given by the constant RELCAT_RELID)
-    // for attribute value attribute "RelName" = relNameAsAttribute using
-    // BlockAccess::linearSearch() with OP = EQ
     targetRelId = BlockAccess::linearSearch(RELCAT_RELID, (char*)"RelName", relNameAsAttribute, EQ);
     
     if(targetRelId.block != -1 && targetRelId.slot != -1) {
@@ -179,12 +165,6 @@ int Schema::deleteRel(char *relName) {
     return ret;
     // return the value returned by the above deleteRelation() call
 
-    /* the only that should be returned from deleteRelation() is E_RELNOTEXIST.
-       The deleteRelation call may return E_OUTOFBOUND from the call to
-       loadBlockAndGetBufferPtr, but if your implementation so far has been
-       correct, it should not reach that point. That error could only occur
-       if the BlockBuffer was initialized with an invalid block number.
-    */
 }
 int Schema::createIndex(char relName[ATTR_SIZE],char attrName[ATTR_SIZE])
 {

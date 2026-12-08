@@ -267,10 +267,6 @@ int BPlusTree::bPlusCreate(int relId, char attrName[ATTR_SIZE]) {
             // declare recId and store the rec-id of this record in it
             RecId recId{block, i};
 
-            // insert the attribute value corresponding to attrName from the record
-            // into the B+ tree using bPlusInsert.
-            // (note that bPlusInsert will destroy any existing bplus tree if
-            // insert fails i.e when disk is full)
             ret = bPlusInsert(relId, attrName, record[attrCatEntry.offset], recId);
 
              if (ret== E_DISKFULL) {
@@ -322,10 +318,7 @@ int BPlusTree::bPlusDestroy(int rootBlockNum) {
             bPlusDestroy(entry.rChild);
             }
         }
-        /*iterate through all the entries of the internalBlk and destroy the lChild
-        of the first entry and rChild of all entries using BPlusTree::bPlusDestroy().
-        (the rchild of an entry is the same as the lchild of the next entry.
-         take care not to delete overlapping children more than once ) */
+     
          intblk.releaseBlock();
 
         return SUCCESS;

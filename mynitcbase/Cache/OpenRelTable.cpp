@@ -29,7 +29,7 @@ OpenRelTable::OpenRelTable() {
   relCacheEntry.recId.block = RELCAT_BLOCK;
   relCacheEntry.recId.slot =0;
   relCacheEntry.searchIndex = {-1, -1}; 
-relCacheEntry.dirty = false;
+  relCacheEntry.dirty = false;
 
   // allocate this on the heap because we want it to persist outside this function
   RelCacheTable::relCache[RELCAT_RELID] = (struct RelCacheEntry*)malloc(sizeof(RelCacheEntry)); // allocate memory to hold one RelCacheEntry 

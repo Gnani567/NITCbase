@@ -23,9 +23,7 @@ BlockBuffer::BlockBuffer(char blockType){
         type=2;
     }
     int freeBlockNum=getFreeBlock(type);
-      // set the blockNum field of the object to that of the allocated block
-    // number if the method returned a valid block number,
-    // otherwise set the error code returned as the block number.
+    
     if(freeBlockNum<0){
         this->blockNum=freeBlockNum;
     }
@@ -74,17 +72,6 @@ int IndInternal::getEntry(void *ptr, int indexNum) {
     // typecast the void pointer to an internal entry pointer
     struct InternalEntry *internalEntry = (struct InternalEntry *)ptr;
 
-    /*
-    - copy the entries from the indexNum`th entry to *internalEntry
-    - make sure that each field is copied individually as in the following code
-    - the lChild and rChild fields of InternalEntry are of type int32_t
-    - int32_t is a type of int that is guaranteed to be 4 bytes across every
-      C++ implementation. sizeof(int32_t) = 4
-    */
-
-    /* the indexNum'th entry will begin at an offset of
-       HEADER_SIZE + (indexNum * (sizeof(int) + ATTR_SIZE) )         [why?]
-       from bufferPtr */
     unsigned char *entryPtr = bufferPtr + HEADER_SIZE + (indexNum * 20);
 
     memcpy(&(internalEntry->lChild), entryPtr, sizeof(int32_t));

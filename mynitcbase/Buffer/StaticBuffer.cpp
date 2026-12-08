@@ -26,11 +26,6 @@ StaticBuffer::StaticBuffer() {
 
 }
 
-/*
-At this stage, we are not writing back from the buffer to the disk since we are
-not modifying the buffer. So, we will define an empty destructor for now. In
-subsequent stages, we will implement the write-back functionality here.
-*/
 StaticBuffer::~StaticBuffer() {
     //copy blockAllocMap blocks from buffer to disk(using writeblock() of disk)
    for (int blockIndex = 0, blockAllocMapSlot = 0; blockIndex < 4; blockIndex++) {
@@ -111,16 +106,7 @@ int StaticBuffer::setDirtyBit(int blockNum){
     if(bufferNum==E_BLOCKNOTINBUFFER){
         return E_BLOCKNOTINBUFFER;
     }
-    // if block is not present in the buffer (bufferNum = E_BLOCKNOTINBUFFER)
-    //     return E_BLOCKNOTINBUFFER
-    // if blockNum is out of bound (bufferNum = E_OUTOFBOUND)
-    //     return E_OUTOFBOUND
-
-    // else
-    //     (the bufferNum is valid)
-    //     set the dirty bit of that buffer to true in metainfo
-
-    // return SUCCESS
+    
     if(bufferNum==E_OUTOFBOUND){
         return E_OUTOFBOUND;
     }
@@ -145,13 +131,10 @@ int StaticBuffer::getBufferNum(int blockNum) {
   return E_BLOCKNOTINBUFFER;
 }
 int StaticBuffer::getStaticBlockType(int blockNum){
-    // Check if blockNum is valid (non zero and less than number of disk blocks)
-    // and return E_OUTOFBOUND if not valid.
+    
     if(blockNum<0 || blockNum>=DISK_BLOCKS){
         return E_OUTOFBOUND;
     }
     return (int)StaticBuffer::blockAllocMap[blockNum];
 
-    // Access the entry in block allocation map corresponding to the blockNum argument
-    // and return the block type after type casting to integer.
 }

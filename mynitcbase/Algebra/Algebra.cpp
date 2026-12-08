@@ -3,17 +3,10 @@
 #include <cstring>
 #include<stdio.h>
 #include "../Buffer/counter.h"
-/* used to select all the records that satisfy a condition.
-the arguments of the function are
-- srcRel - the source relation we want to select from
-- targetRel - the relation we want to select into. (ignore for now)
-- attr - the attribute that the condition is checking
-- op - the operator of the condition
-- strVal - the value that we want to compare against (represented as a string)
-*/
+
 bool isNumber(char *str);
 int Algebra::select(char srcRel[ATTR_SIZE], char targetRel[ATTR_SIZE], char attr[ATTR_SIZE], int op, char strVal[ATTR_SIZE]) {
-  int srcRelId = OpenRelTable::getRelId(srcRel);      // we'll implement this later
+  int srcRelId = OpenRelTable::getRelId(srcRel);
   if (srcRelId == E_RELNOTOPEN) {
     return E_RELNOTOPEN;
   }
@@ -52,11 +45,7 @@ int Algebra::select(char srcRel[ATTR_SIZE], char targetRel[ATTR_SIZE], char attr
   char attr_names[src_nattrs][ATTR_SIZE];
   // let attr_types[src_nattrs] be an array of type int
   int attr_types[src_nattrs];
-  /*iterate through 0 to src_nattrs-1 :
-        get the i'th attribute's AttrCatEntry using AttrCacheTable::getAttrCatEntry()
-        fill the attr_names, attr_types arrays that we declared with the entries
-        of corresponding attributes
-    */
+
   for(int i=0;i<src_nattrs;i++){
     AttrCatEntry attrCatEntry;
     ret=AttrCacheTable::getAttrCatEntry(srcRelId, i, &attrCatEntry);
@@ -77,11 +66,6 @@ int Algebra::select(char srcRel[ATTR_SIZE], char targetRel[ATTR_SIZE], char attr
       Schema::deleteRel(targetRel); 
       return relID;
     }
-    /* If opening fails, delete the target relation by calling Schema::deleteRel()
-       and return the error value returned from openRel() */
-    /*** Selecting and inserting records into the target relation ***/
-    /* Before calling the search function, reset the search to start from the
-       first using RelCacheTable::resetSearchIndex() */
 
     Attribute record[src_nattrs];
     RelCacheTable::resetSearchIndex(srcRelId);
@@ -92,11 +76,7 @@ int Algebra::select(char srcRel[ATTR_SIZE], char targetRel[ATTR_SIZE], char attr
     while (BlockAccess::search(srcRelId, record, attr, attrVal, op) == SUCCESS) {
       
       ret = BlockAccess::insert(relID, record);
-         // if (insert fails) {
-        //     close the targetrel(by calling Schema::closeRel(targetrel))
-        //     delete targetrel (by calling Schema::deleteRel(targetrel))
-        //     return ret;
-        // }
+        
       if (ret != SUCCESS) {
         Schema::closeRel(targetRel);
         Schema::deleteRel(targetRel);
@@ -130,12 +110,7 @@ int Algebra::project(char srcRel[ATTR_SIZE], char targetRel[ATTR_SIZE]) {
     // and types of the source relation respectively
     char attrNames[numAttrs][ATTR_SIZE];
     int attrTypes[numAttrs];
-    /*iterate through every attribute of the source relation :
-        - get the AttributeCat entry of the attribute with offset.
-          (using AttrCacheTable::getAttrCatEntry())
-        - fill the arrays `attrNames` and `attrTypes` that we declared earlier
-          with the data about each attribute
-    */
+    
     for(int i=0;i<numAttrs;i++) {
         AttrCatEntry attrCatEntry;
         // get the AttrCatEntry of the i'th attribute of srcRel using
@@ -220,14 +195,7 @@ int Algebra::project(char srcRel[ATTR_SIZE], char targetRel[ATTR_SIZE], int tar_
     // where i-th entry will store the type of the i-th attribute in the
     // target relation.
   int attr_types[tar_nAttrs];
-    /*** Checking if attributes of target are present in the source relation
-         and storing its offsets and types ***/
-    /*iterate through 0 to tar_nAttrs-1 :
-        - get the attribute catalog entry of the attribute with name tar_attrs[i].
-        - if the attribute is not found return E_ATTRNOTEXIST
-        - fill the attr_offset, attr_types arrays of target relation from the
-          corresponding attribute catalog entries of source relation
-    */
+    
     for (int i = 0; i < tar_nAttrs; i++) {
         AttrCatEntry attrCatEntry;
         ret = AttrCacheTable::getAttrCatEntry(srcRelId, tar_Attrs[i], &attrCatEntry);
@@ -268,7 +236,6 @@ int Algebra::project(char srcRel[ATTR_SIZE], char targetRel[ATTR_SIZE], int tar_
     Attribute record[src_nAttrs];
 
     while (BlockAccess::project(srcRelId, record) == SUCCESS) {
-        // the variable `record` will contain the next record
 
         Attribute proj_record[tar_nAttrs];
         //iterate through 0 to tar_attrs-1:
@@ -283,9 +250,7 @@ int Algebra::project(char srcRel[ATTR_SIZE], char targetRel[ATTR_SIZE], int tar_
             Schema::closeRel(targetRel);
             Schema::deleteRel(targetRel);
             return ret;
-            // close the targetrel by calling Schema::closeRel()
-            // delete targetrel by calling Schema::deleteRel()
-            // return ret;
+
         }
     }
 
@@ -298,19 +263,11 @@ int Algebra::project(char srcRel[ATTR_SIZE], char targetRel[ATTR_SIZE], int tar_
 bool isNumber(char *str) {
   int len;
   float ignore;
-  /*
-    sscanf returns the number of elements read, so if there is no float matching
-    the first %f, ret will be 0, else it'll be 1
-
-    %n gets the number of characters read. this scanf sequence will read the
-    first float ignoring all the whitespace before and after. and the number of
-    characters read that far will be stored in len. if len == strlen(str), then
-    the string only contains a float with/without whitespace. else, there's other
-    characters.
-  */
+  
   int ret = sscanf(str, "%f %n", &ignore, &len);
   return ret == 1 && len == strlen(str);
 }
+
 int Algebra::insert(char relName[ATTR_SIZE], int nAttrs, char record[][ATTR_SIZE]){
   if(strcmp(relName, "RELATIONCAT") == 0 || strcmp(relName, "ATTRIBUTECAT") == 0) {
     // if relName is equal to "RELATIONCAT" or "ATTRIBUTECAT"
@@ -336,12 +293,7 @@ int Algebra::insert(char relName[ATTR_SIZE], int nAttrs, char record[][ATTR_SIZE
         return E_NATTRMISMATCH;
     }
     Attribute recordValues[nAttrs]; // let recordValues be an array of type union Attribute
-    // let recordValues[numberOfAttributes] be an array of type union Attribute
 
-    /*
-        Converting 2D char array of record values to Attribute array recordValues
-     */
-    // iterate through 0 to nAttrs-1: (let i be the iterator)
     for(int i = 0; i < nAttrs; i++) {
       // get the attr-cat entry for the i'th attribute from the attr-cache
         // (use AttrCacheTable::getAttrCatEntry())
@@ -375,12 +327,7 @@ int Algebra::insert(char relName[ATTR_SIZE], int nAttrs, char record[][ATTR_SIZE
     return retVal;
 }
 int Algebra::join(char srcRelation1[ATTR_SIZE], char srcRelation2[ATTR_SIZE], char targetRelation[ATTR_SIZE], char attribute1[ATTR_SIZE], char attribute2[ATTR_SIZE]) {
-  // get the srcRelation1's rel-id using OpenRelTable::getRelId() method
 
-    // get the srcRelation2's rel-id using OpenRelTable::getRelId() method
-
-    // if either of the two source relations is not open
-    //     return E_RELNOTOPEN
     int srcRelId_1=OpenRelTable::getRelId(srcRelation1);
     int srcRelId_2=OpenRelTable::getRelId(srcRelation2);
     if(srcRelId_1==E_RELNOTOPEN || srcRelId_2==E_RELNOTOPEN){
@@ -388,15 +335,10 @@ int Algebra::join(char srcRelation1[ATTR_SIZE], char srcRelation2[ATTR_SIZE], ch
     }
     
     AttrCatEntry attrCatEntry1, attrCatEntry2;
-    // get the attribute catalog entries for the following from the attribute cache
-    // (using AttrCacheTable::getAttrCatEntry())
+
     int retVal1=AttrCacheTable::getAttrCatEntry(srcRelId_1,attribute1,&attrCatEntry1);
     int retVal2=AttrCacheTable::getAttrCatEntry(srcRelId_2,attribute2,&attrCatEntry2);
-    // - attrCatEntry1 = attribute1 of srcRelation1
-    // - attrCatEntry2 = attribute2 of srcRelation2
-    // if attribute1 is not present in srcRelation1 or attribute2 is not
-    // present in srcRelation2 (getAttrCatEntry() returned E_ATTRNOTEXIST)
-    //     return E_ATTRNOTEXIST.
+    
     if(retVal1==E_ATTRNOTEXIST || retVal2==E_ATTRNOTEXIST){
       return E_ATTRNOTEXIST;
     }
@@ -407,12 +349,7 @@ int Algebra::join(char srcRelation1[ATTR_SIZE], char srcRelation2[ATTR_SIZE], ch
     RelCatEntry relCatEntry1, relCatEntry2;
     retVal1=RelCacheTable::getRelCatEntry(srcRelId_1,&relCatEntry1);
     retVal2=RelCacheTable::getRelCatEntry(srcRelId_2,&relCatEntry2);
-    
-    // iterate through all the attributes in both the source relations and check if
-    // there are any other pair of attributes other than join attributes
-    // (i.e. attribute1 and attribute2) with duplicate names in srcRelation1 and
-    // srcRelation2 (use AttrCacheTable::getAttrCatEntry())
-    // If yes, return E_DUPLICATEATTR
+   
     for(int i=0;i<relCatEntry1.numAttrs;i++){
       AttrCatEntry e1;
       AttrCacheTable::getAttrCatEntry(srcRelId_1,i,&e1);
@@ -431,11 +368,6 @@ int Algebra::join(char srcRelation1[ATTR_SIZE], char srcRelation2[ATTR_SIZE], ch
     int numOfAttributes1 = relCatEntry1.numAttrs;
     int numOfAttributes2 = relCatEntry2.numAttrs;
 
-    // if rel2 does not have an index on attr2
-    //     create it using BPlusTree:bPlusCreate()
-    //     if call fails, return the appropriate error code
-    //     (if your implementation is correct, the only error code that will
-    //      be returned here is E_DISKFULL)
     if(attrCatEntry2.rootBlock==-1){
       int ret=BPlusTree::bPlusCreate(srcRelId_2,attribute2);
       if(ret!=SUCCESS){
@@ -443,10 +375,8 @@ int Algebra::join(char srcRelation1[ATTR_SIZE], char srcRelation2[ATTR_SIZE], ch
       }
     }
     int numOfAttributesInTarget = numOfAttributes1 + numOfAttributes2 - 1;
-    // Note: The target relation has number of attributes one less than
-    // nAttrs1+nAttrs2 (Why?)
 
-    // declare the following arrays to store the details of the target relation
+    
     char targetRelAttrNames[numOfAttributesInTarget][ATTR_SIZE];
     int targetRelAttrTypes[numOfAttributesInTarget];
     int k=0;
@@ -457,9 +387,7 @@ int Algebra::join(char srcRelation1[ATTR_SIZE], char srcRelation2[ATTR_SIZE], ch
         targetRelAttrTypes[k]=e3.attrType;
         k++;
     }
-    // iterate through all the attributes in both the source relations and
-    // update targetRelAttrNames[],targetRelAttrTypes[] arrays excluding attribute2
-    // in srcRelation2 (use AttrCacheTable::getAttrCatEntry())
+
     for(int j=0;j<relCatEntry2.numAttrs;j++){
       AttrCatEntry e4;
       AttrCacheTable::getAttrCatEntry(srcRelId_2,j,&e4);
@@ -491,6 +419,7 @@ int Algebra::join(char srcRelation1[ATTR_SIZE], char srcRelation2[ATTR_SIZE], ch
     Attribute record1[numOfAttributes1];
     Attribute record2[numOfAttributes2];
     Attribute targetRecord[numOfAttributesInTarget];
+    count=0;
 
     // this loop is to get every record of the srcRelation1 one by one
     while (BlockAccess::project(srcRelId_1, record1) == SUCCESS) {
@@ -499,12 +428,7 @@ int Algebra::join(char srcRelation1[ATTR_SIZE], char srcRelation2[ATTR_SIZE], ch
         // reset the search index of `srcRelation2` in the relation cache
         // using RelCacheTable::resetSearchIndex()
         AttrCacheTable::resetSearchIndex(srcRelId_2,attribute2);
-        // reset the search index of `attribute2` in the attribute cache
-        // using AttrCacheTable::resetSearchIndex()
 
-        // this loop is to get every record of the srcRelation2 which satisfies
-        //the following condition:
-        // record1.attribute1 = record2.attribute2 (i.e. Equi-Join condition)
         while (BlockAccess::search(
             srcRelId_2, record2, attribute2, record1[attrCatEntry1.offset], EQ
         ) == SUCCESS ) {
@@ -534,6 +458,8 @@ int Algebra::join(char srcRelation1[ATTR_SIZE], char srcRelation2[ATTR_SIZE], ch
             }
         }
     }
+
+    printf("COUNT JOIN:%d\n",count);
     OpenRelTable::closeRel(retVal2);
     // close the target relation by calling OpenRelTable::closeRel()
     return SUCCESS;

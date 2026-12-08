@@ -110,29 +110,20 @@ int Frontend::select_attrlist_from_join_where(
       if(ret!=SUCCESS){
         return ret;
       }
-    // TEMP results from the join of the two source relation (and hence it
-    // contains all attributes of the source relations except the join attribute
-    // of the second source relation)
-
-    // Return Error values, if not successful
+    
     ret=OpenRelTable::openRel((char*)TEMP);
-    // Open the TEMP relation using OpenRelTable::openRel()
-    // if open fails, delete TEMP relation using Schema::deleteRel() and
-    // return the error code
-      if(ret<0 || ret>=MAX_OPEN){
+    
+    if(ret<0 || ret>=MAX_OPEN){
         Schema::deleteRel((char*)TEMP);
         return ret;
     }
-    // Call project() method of the Algebra Layer with correct arguments to
-    // create the actual target relation from the TEMP relation.
-    // (The final target relation contains only those attributes mentioned in attr_list)
+    
     ret = Algebra::project((char*)TEMP, relname_target, attr_count, attr_list);
     OpenRelTable::closeRel(OpenRelTable::getRelId((char*)TEMP));
     Schema::deleteRel((char*)TEMP);
-    // close the TEMP relation using OpenRelTable::closeRel()
-    // delete the TEMP relation using Schema::deleteRel()
+    
     return ret;
-    // Return Success or Error values appropriately
+    
 }
 
 int Frontend::custom_function(int argc, char argv[][ATTR_SIZE]) {
